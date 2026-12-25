@@ -4,7 +4,7 @@ A tiny Chrome extension that loops a single YouTube video with one switch. No ne
 
 **Turn your volume up** for the demo.
 
-**Live demo:** turn on GitHub Pages (folder `/docs`), then put your link here.
+**Live demo:** https://jhoneycutt5.github.io/YouTube_Solo_Video_Looper/
 
 ## Install
 
