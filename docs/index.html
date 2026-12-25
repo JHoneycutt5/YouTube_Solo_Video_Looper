@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Loop Toggle: demo</title>
+<style>
+  body { max-width: 720px; margin: 0 auto; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; background: #0f0f0f; color: #eee; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  .video { aspect-ratio: 16 / 9; background: #000; margin: 16px 0; }
+  .video iframe { width: 100%; height: 100%; border: 0; }
+  .popup { width: 200px; margin: 0 0 16px auto; padding: 16px; border-radius: 8px; background: #fff; color: #111; }
+  .popup label { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  #toggle { appearance: none; width: 42px; height: 24px; margin: 0; border-radius: 12px; background: #bbb; position: relative; cursor: pointer; }
+  #toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  #toggle:checked { background: #f00; }
+  #toggle:checked::after { transform: translateX(18px); }
+  #toggle:focus-visible { outline: 2px solid #06c; outline-offset: 2px; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=url] { flex: 1; min-width: 200px; padding: 8px; }
+  button { padding: 8px 14px; cursor: pointer; }
+  a { color: #6cb6ff; }
+  .volume { font-size: 1.4rem; font-weight: 700; color: #ffd54a; }
+  #status { min-height: 1.5em; }
+</style>
+</head>
+<body>
+  <h1>YouTube Loop Toggle</h1>
+  <p class="volume">🔊 Turn your volume up!</p>
+  <p>Turn on the switch, press play, and a 10-second clip of "Fire in the Sky" by Anderson .Paak repeats.</p>
+
+  <div class="popup">
+    <label>Loop video <input type="checkbox" id="toggle" role="switch"></label>
+  </div>
+
+  <div class="video"><div id="player"></div></div>
+
+  <form id="load">
+    <input type="url" id="link" placeholder="Paste another YouTube link" aria-label="YouTube link" required>
+    <button>Load</button>
+  </form>
+  <p id="status" aria-live="polite"></p>
+  <p><small>This page simulates the extension with YouTube's embedded player. The real extension adds the switch to Chrome's toolbar and works on youtube.com.</small></p>
+  <p><a href="https://www.youtube.com/watch?v=3pZfOHl5F-Y">Listen to the full song on YouTube</a></p>
+
+  <script>
+    const toggle = document.getElementById("toggle");
+    const status = document.getElementById("status");
+    let player, ready = false;
+
+    const SONG = "3pZfOHl5F-Y"; // Anderson .Paak, "Fire in the Sky"
+    const CLIP_LENGTH = 10;     // seconds
+    let clipStart = 48;         // where the clip begins, in seconds
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("player", {
+        videoId: SONG,
+        playerVars: { playsinline: 1, rel: 0, start: clipStart },
+        events: {
+          onReady: () => { ready = true; },
+          onError: () => { status.textContent = "That video can't be played here. Try another link."; }
+        }
+      });
+    }
+
+    // At the end of the clip, jump back if the switch is on, otherwise stop.
+    setInterval(() => {
+      if (!ready || player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+      if (player.getCurrentTime() < clipStart + CLIP_LENGTH) return;
+      player.seekTo(clipStart, true);
+      if (!toggle.checked) player.pauseVideo();
+    }, 200);
+
+    function videoId(link) {
+      const match = link.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);
+      return match && match[1];
+    }
+
+    document.getElementById("load").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const id = videoId(document.getElementById("link").value);
+      status.textContent = id ? "" : "That doesn't look like a YouTube video link.";
+      if (id && ready) {
+        clipStart = 0;
+        player.loadVideoById(id);
+      }
+    });
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
