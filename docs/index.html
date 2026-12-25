@@ -20,6 +20,7 @@
   input[type=url] { flex: 1; min-width: 200px; padding: 8px; }
   button { padding: 8px 14px; cursor: pointer; }
   a { color: #6cb6ff; }
+  .button { display: inline-block; padding: 10px 18px; border-radius: 6px; background: #f00; color: #fff; font-weight: 700; text-decoration: none; }
   .volume { font-size: 1.4rem; font-weight: 700; color: #ffd54a; }
   #status { min-height: 1.5em; }
 </style>
@@ -40,6 +41,16 @@
     <button>Load</button>
   </form>
   <p id="status" aria-live="polite"></p>
+  <section id="get" hidden>
+    <h2>Try it on real YouTube</h2>
+    <p><a class="button" id="download">Get the extension</a></p>
+    <ol>
+      <li>Unzip the download.</li>
+      <li>In Chrome, open <code>chrome://extensions</code> and turn on Developer mode.</li>
+      <li>Click Load unpacked and select the <code>extension</code> folder.</li>
+      <li>Refresh YouTube, click the extension icon and flip the switch.</li>
+    </ol>
+  </section>
   <p><small>This page simulates the extension with YouTube's embedded player. The real extension adds the switch to Chrome's toolbar and works on youtube.com.</small></p>
   <p><a href="https://www.youtube.com/watch?v=3pZfOHl5F-Y">Listen to the full song on YouTube</a></p>
 
@@ -85,6 +96,17 @@
         player.loadVideoById(id);
       }
     });
+  </script>
+  <script>
+    // On GitHub Pages the address is username.github.io/repo/, so build the download link from it.
+    if (location.hostname.endsWith(".github.io")) {
+      const user = location.hostname.split(".")[0];
+      const repo = location.pathname.split("/")[1];
+      if (repo) {
+        document.getElementById("download").href = `https://github.com/${user}/${repo}/archive/refs/heads/main.zip`;
+        document.getElementById("get").hidden = false;
+      }
+    }
   </script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>
